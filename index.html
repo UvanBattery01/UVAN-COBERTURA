@@ -1,84 +1,109 @@
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <title>UVAN COBERTURA | Servicio a domicilio</title>
+    <title>UVAN COBERTURA | Logística</title>
 
-    <meta name="description" content="Consulta las zonas de cobertura del servicio a domicilio de UVAN BATTERY en Ciudad de México y Estado de México.">
-
-    <meta name="theme-color" content="#0B1D38">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0b1d38">
+    <meta name="description" content="Sistema interno de consulta de cobertura logística UVAN BATTERY.">
 
     <link rel="manifest" href="./manifest.json">
-    <link rel="icon" href="./logo.png">
-    <link rel="apple-touch-icon" href="./logo.png">
+    <link rel="icon" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
 
-    <!-- Tipografía -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Leaflet -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-    <!-- Iconos -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Estilos propios -->
     <link rel="stylesheet" href="./styles.css">
 </head>
 
 <body>
 
-    <!-- Encabezado -->
+    <!-- ENCABEZADO -->
+
     <header class="header">
+
         <div class="brand">
-            <img src="./logo.png" alt="UVAN BATTERY" class="brand-logo">
+
+            <img
+                src="./icon-192.png"
+                alt="UVAN"
+                class="brand-logo"
+            >
 
             <div class="brand-text">
                 <h1>UVAN COBERTURA</h1>
-                <span>Servicio a domicilio</span>
+                <span>Control logístico</span>
             </div>
+
         </div>
 
-        <button id="installBtn" class="install-btn" type="button" hidden>
+        <button
+            id="installBtn"
+            class="install-btn"
+            type="button"
+            hidden
+        >
             <i class="bi bi-download"></i>
             Instalar
         </button>
+
     </header>
 
     <main class="main-container">
 
-        <!-- Presentación -->
-        <section class="welcome">
-            <div class="welcome-label">
-                <i class="bi bi-geo-alt-fill"></i>
-                RED DE SERVICIO UVAN
+        <!-- CENTRO DE DISTRIBUCIÓN -->
+
+        <section class="cedis-card">
+
+            <div class="cedis-icon">
+                <i class="bi bi-building-fill"></i>
             </div>
 
-            <h2>¿Hasta dónde llegamos?</h2>
+            <div class="cedis-info">
+                <span>ORIGEN DE DISTRIBUCIÓN</span>
+                <h2>CEDIS Zaragoza</h2>
+                <p>Centro de distribución UVAN BATTERY</p>
+            </div>
 
-            <p>
-                Consulta nuestras zonas de servicio a domicilio
-                en Ciudad de México y Estado de México.
-            </p>
+            <button
+                id="cedisBtn"
+                class="cedis-btn"
+                type="button"
+                aria-label="Centrar mapa en CEDIS"
+            >
+                <i class="bi bi-crosshair"></i>
+            </button>
+
         </section>
 
-        <!-- Buscador -->
+        <!-- CONSULTA DE DESTINO -->
+
         <section class="search-card">
 
+            <div class="section-label">
+                <i class="bi bi-geo-alt-fill"></i>
+                DESTINO DE ENTREGA
+            </div>
+
             <form id="searchForm" class="search-box">
+
                 <i class="bi bi-search"></i>
 
                 <input
-                    type="search"
+                    type="text"
                     id="searchInput"
-                    placeholder="Colonia, dirección o código postal"
-                    aria-label="Buscar dirección"
+                    placeholder="Dirección, colonia o coordenadas"
+                    aria-label="Destino de entrega"
                     autocomplete="off"
                     required
                 >
@@ -86,119 +111,189 @@
                 <button type="submit" id="searchBtn">
                     Buscar
                 </button>
+
             </form>
 
-            <div id="searchResults" class="search-results" aria-live="polite" hidden></div>
+            <div
+                id="searchResults"
+                class="search-results"
+                aria-live="polite"
+                hidden
+            ></div>
 
             <div class="quick-actions">
 
-                <button id="locationBtn" class="action-btn" type="button">
+                <button
+                    id="locationBtn"
+                    class="action-btn"
+                    type="button"
+                >
                     <i class="bi bi-crosshair"></i>
                     Mi ubicación
                 </button>
 
-                <button id="resetMapBtn" class="action-btn" type="button">
+                <button
+                    id="pasteBtn"
+                    class="action-btn"
+                    type="button"
+                >
+                    <i class="bi bi-clipboard"></i>
+                    Pegar ubicación
+                </button>
+
+                <button
+                    id="resetMapBtn"
+                    class="action-btn"
+                    type="button"
+                >
                     <i class="bi bi-map"></i>
-                    Ver cobertura
+                    Ver zonas
                 </button>
 
             </div>
 
         </section>
 
-        <!-- Resultado de cobertura -->
-        <section id="coverageResult" class="coverage-result" aria-live="polite" hidden>
+        <!-- RESULTADO DE CONSULTA -->
 
-            <div id="resultIcon" class="result-icon">
-                <i class="bi bi-geo-alt"></i>
+        <section
+            id="coverageResult"
+            class="coverage-result"
+            aria-live="polite"
+            hidden
+        >
+
+            <div class="result-header">
+
+                <div id="resultIcon" class="result-icon">
+                    <i class="bi bi-geo-alt-fill"></i>
+                </div>
+
+                <div class="result-content">
+                    <h3 id="resultTitle">
+                        Resultado de cobertura
+                    </h3>
+
+                    <p id="resultDescription"></p>
+                </div>
+
             </div>
 
-            <div class="result-content">
-                <h3 id="resultTitle">Consulta de cobertura</h3>
-                <p id="resultDescription"></p>
+            <div class="result-details">
+
+                <div class="detail-item">
+                    <span>DESTINO</span>
+                    <strong id="destinationName">—</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>MUNICIPIO / ALCALDÍA</span>
+                    <strong id="destinationZone">—</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>DISTANCIA EN LÍNEA RECTA</span>
+                    <strong id="distanceValue">—</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>ORIGEN</span>
+                    <strong>CEDIS Zaragoza</strong>
+                </div>
+
+            </div>
+
+            <div class="result-actions">
+
+                <a
+                    id="routeBtn"
+                    class="route-btn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    hidden
+                >
+                    <i class="bi bi-sign-turn-right-fill"></i>
+                    Abrir ruta en Maps
+                </a>
+
+                <button
+                    id="copyBtn"
+                    class="copy-btn"
+                    type="button"
+                >
+                    <i class="bi bi-copy"></i>
+                    Copiar resultado
+                </button>
+
             </div>
 
         </section>
 
-        <!-- Mapa -->
+        <!-- MAPA PRINCIPAL -->
+
         <section class="map-card">
 
             <div class="map-header">
+
                 <div>
-                    <h3>
-                        <i class="bi bi-map-fill"></i>
-                        Mapa de cobertura
-                    </h3>
-                    <span>Explora nuestras zonas de servicio</span>
+                    <h3>Mapa operativo</h3>
+                    <span>Toca el mapa para consultar un destino</span>
                 </div>
 
-                <span class="map-status">
-                    <span class="status-dot"></span>
-                    Mapa interactivo
-                </span>
+                <button
+                    id="fullscreenBtn"
+                    class="fullscreen-btn"
+                    type="button"
+                    aria-label="Ampliar mapa"
+                >
+                    <i class="bi bi-arrows-fullscreen"></i>
+                </button>
+
             </div>
 
-            <div id="map" aria-label="Mapa interactivo de cobertura"></div>
+            <div
+                id="map"
+                aria-label="Mapa de cobertura logística"
+            ></div>
 
-            <!-- Leyenda -->
             <div class="map-legend">
 
                 <div class="legend-item">
                     <span class="legend-color green"></span>
-                    Cobertura confirmada
+                    Autorizada
                 </div>
 
                 <div class="legend-item">
                     <span class="legend-color yellow"></span>
-                    Cobertura por confirmar
+                    Consultar
                 </div>
 
                 <div class="legend-item">
-                    <span class="legend-color gray"></span>
-                    Fuera de cobertura habitual
+                    <span class="legend-color red"></span>
+                    Fuera de zona
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-color blue"></span>
+                    CEDIS
                 </div>
 
             </div>
 
         </section>
 
-        <!-- Estadísticas -->
-        <section class="stats-grid">
+        <!-- ZONAS OPERATIVAS -->
 
-            <article class="stat-card">
-                <i class="bi bi-buildings"></i>
-                <strong>7</strong>
-                <span>Alcaldías CDMX</span>
-            </article>
-
-            <article class="stat-card">
-                <i class="bi bi-geo-alt"></i>
-                <strong>6</strong>
-                <span>Municipios Edo. Méx.</span>
-            </article>
-
-            <article class="stat-card">
-                <i class="bi bi-scooter"></i>
-                <strong>13</strong>
-                <span>Zonas de servicio</span>
-            </article>
-
-        </section>
-
-        <!-- Zonas de servicio -->
         <section class="zones-section">
 
             <h3>
                 <i class="bi bi-pin-map-fill"></i>
-                Nuestras zonas
+                Zonas operativas
             </h3>
 
-            <p>Selecciona una zona para visualizarla en el mapa.</p>
-
-            <details class="zone-group" open>
+            <details class="zone-group">
 
                 <summary>
-                    <i class="bi bi-buildings-fill"></i>
                     Ciudad de México
                     <span class="zone-count">7</span>
                 </summary>
@@ -237,10 +332,9 @@
 
             </details>
 
-            <details class="zone-group" open>
+            <details class="zone-group">
 
                 <summary>
-                    <i class="bi bi-geo-fill"></i>
                     Estado de México
                     <span class="zone-count">6</span>
                 </summary>
@@ -277,104 +371,46 @@
 
         </section>
 
-        <!-- Beneficios -->
-        <section class="benefits-section">
+        <!-- AVISO OPERATIVO -->
 
-            <h3>Tu batería, hasta donde estés.</h3>
-
-            <div class="benefits-grid">
-
-                <div class="benefit">
-                    <i class="bi bi-activity"></i>
-                    <span>Diagnóstico GRATIS</span>
-                </div>
-
-                <div class="benefit">
-                    <i class="bi bi-tools"></i>
-                    <span>Instalación GRATIS</span>
-                </div>
-
-                <div class="benefit">
-                    <i class="bi bi-scooter"></i>
-                    <span>Envío GRATIS</span>
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- Aviso -->
         <section class="notice">
 
             <i class="bi bi-info-circle-fill"></i>
 
             <div>
-                <strong>Información importante</strong>
+
+                <strong>Criterio de cobertura</strong>
 
                 <p>
-                    La cobertura está sujeta a la ubicación exacta,
-                    disponibilidad de repartidores y condiciones de acceso.
-                    Algunas colonias periféricas pueden quedar fuera
-                    de nuestra zona habitual de servicio.
+                    La autorización depende de la zona
+                    geográfica, no de la distancia ni del
+                    tiempo de traslado. Las zonas rurales,
+                    periféricas o no verificadas requieren
+                    autorización del supervisor.
                 </p>
+
             </div>
-
-        </section>
-
-        <!-- Contacto -->
-        <section class="contact-card">
-
-            <h3>¿Tienes dudas sobre tu ubicación?</h3>
-
-            <p>
-                Nuestro equipo puede ayudarte a confirmar
-                la disponibilidad del servicio a domicilio.
-            </p>
-
-            <a
-                id="whatsappBtn"
-                class="whatsapp-btn"
-                href="https://wa.me/525615855066?text=Hola%2C%20me%20gustar%C3%ADa%20confirmar%20la%20cobertura%20del%20servicio%20a%20domicilio."
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                <i class="bi bi-whatsapp"></i>
-                Consultar por WhatsApp
-            </a>
-
-            <a
-                class="website-link"
-                href="https://www.uvanbattery.com"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                Visitar página oficial
-                <i class="bi bi-box-arrow-up-right"></i>
-            </a>
 
         </section>
 
     </main>
 
-    <!-- Pie de página -->
     <footer class="footer">
 
-        <img src="./logo.png" alt="UVAN BATTERY" class="footer-logo">
+        <strong>UVAN BATTERY</strong>
 
-        <p>El orgullo de llevarte a donde quieras.</p>
+        <span>Sistema de apoyo logístico</span>
 
-        <span>
-            &copy; 2026 UVAN BATTERY
-        </span>
-
-        <small>UVAN Cobertura · Versión 1.0</small>
+        <small>
+            CEDIS Zaragoza · Versión 2.0
+        </small>
 
     </footer>
 
-    <!-- Librería del mapa -->
+    <div id="toast" class="toast" role="status" hidden></div>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <!-- Funciones de la aplicación -->
     <script src="./app.js" defer></script>
 
 </body>
