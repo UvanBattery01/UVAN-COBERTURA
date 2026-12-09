@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>UVAN COBERTURA | Servicio a domicilio</title>
+
+    <meta name="description" content="Consulta las zonas de cobertura del servicio a domicilio de UVAN BATTERY en Ciudad de México y Estado de México.">
+
+    <meta name="theme-color" content="#0B1D38">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./logo.png">
+    <link rel="apple-touch-icon" href="./logo.png">
+
+    <!-- Tipografía -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body>
+
+    <!-- Encabezado -->
+    <header class="header">
+        <div class="brand">
+            <img src="./logo.png" alt="UVAN BATTERY" class="brand-logo">
+
+            <div class="brand-text">
+                <h1>UVAN COBERTURA</h1>
+                <span>Servicio a domicilio</span>
+            </div>
+        </div>
+
+        <button id="installBtn" class="install-btn" type="button" hidden>
+            <i class="bi bi-download"></i>
+            Instalar
+        </button>
+    </header>
+
+    <main class="main-container">
+
+        <!-- Presentación -->
+        <section class="welcome">
+            <div class="welcome-label">
+                <i class="bi bi-geo-alt-fill"></i>
+                RED DE SERVICIO UVAN
+            </div>
+
+            <h2>¿Hasta dónde llegamos?</h2>
+
+            <p>
+                Consulta nuestras zonas de servicio a domicilio
+                en Ciudad de México y Estado de México.
+            </p>
+        </section>
+
+        <!-- Buscador -->
+        <section class="search-card">
+
+            <form id="searchForm" class="search-box">
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Colonia, dirección o código postal"
+                    aria-label="Buscar dirección"
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit" id="searchBtn">
+                    Buscar
+                </button>
+            </form>
+
+            <div id="searchResults" class="search-results" aria-live="polite" hidden></div>
+
+            <div class="quick-actions">
+
+                <button id="locationBtn" class="action-btn" type="button">
+                    <i class="bi bi-crosshair"></i>
+                    Mi ubicación
+                </button>
+
+                <button id="resetMapBtn" class="action-btn" type="button">
+                    <i class="bi bi-map"></i>
+                    Ver cobertura
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- Resultado de cobertura -->
+        <section id="coverageResult" class="coverage-result" aria-live="polite" hidden>
+
+            <div id="resultIcon" class="result-icon">
+                <i class="bi bi-geo-alt"></i>
+            </div>
+
+            <div class="result-content">
+                <h3 id="resultTitle">Consulta de cobertura</h3>
+                <p id="resultDescription"></p>
+            </div>
+
+        </section>
+
+        <!-- Mapa -->
+        <section class="map-card">
+
+            <div class="map-header">
+                <div>
+                    <h3>
+                        <i class="bi bi-map-fill"></i>
+                        Mapa de cobertura
+                    </h3>
+                    <span>Explora nuestras zonas de servicio</span>
+                </div>
+
+                <span class="map-status">
+                    <span class="status-dot"></span>
+                    Mapa interactivo
+                </span>
+            </div>
+
+            <div id="map" aria-label="Mapa interactivo de cobertura"></div>
+
+            <!-- Leyenda -->
+            <div class="map-legend">
+
+                <div class="legend-item">
+                    <span class="legend-color green"></span>
+                    Cobertura confirmada
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-color yellow"></span>
+                    Cobertura por confirmar
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-color gray"></span>
+                    Fuera de cobertura habitual
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Estadísticas -->
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <i class="bi bi-buildings"></i>
+                <strong>7</strong>
+                <span>Alcaldías CDMX</span>
+            </article>
+
+            <article class="stat-card">
+                <i class="bi bi-geo-alt"></i>
+                <strong>6</strong>
+                <span>Municipios Edo. Méx.</span>
+            </article>
+
+            <article class="stat-card">
+                <i class="bi bi-scooter"></i>
+                <strong>13</strong>
+                <span>Zonas de servicio</span>
+            </article>
+
+        </section>
+
+        <!-- Zonas de servicio -->
+        <section class="zones-section">
+
+            <h3>
+                <i class="bi bi-pin-map-fill"></i>
+                Nuestras zonas
+            </h3>
+
+            <p>Selecciona una zona para visualizarla en el mapa.</p>
+
+            <details class="zone-group" open>
+
+                <summary>
+                    <i class="bi bi-buildings-fill"></i>
+                    Ciudad de México
+                    <span class="zone-count">7</span>
+                </summary>
+
+                <div class="zone-list">
+
+                    <button class="zone-btn" data-zone="09003">
+                        Coyoacán
+                    </button>
+
+                    <button class="zone-btn" data-zone="09017">
+                        Venustiano Carranza
+                    </button>
+
+                    <button class="zone-btn" data-zone="09007">
+                        Iztapalapa
+                    </button>
+
+                    <button class="zone-btn" data-zone="09006">
+                        Iztacalco
+                    </button>
+
+                    <button class="zone-btn" data-zone="09005">
+                        Gustavo A. Madero
+                    </button>
+
+                    <button class="zone-btn" data-zone="09011">
+                        Tláhuac
+                    </button>
+
+                    <button class="zone-btn" data-zone="09015">
+                        Cuauhtémoc
+                    </button>
+
+                </div>
+
+            </details>
+
+            <details class="zone-group" open>
+
+                <summary>
+                    <i class="bi bi-geo-fill"></i>
+                    Estado de México
+                    <span class="zone-count">6</span>
+                </summary>
+
+                <div class="zone-list">
+
+                    <button class="zone-btn" data-zone="15039">
+                        Ixtapaluca
+                    </button>
+
+                    <button class="zone-btn" data-zone="15099">
+                        Texcoco
+                    </button>
+
+                    <button class="zone-btn" data-zone="15031">
+                        Chimalhuacán
+                    </button>
+
+                    <button class="zone-btn" data-zone="15070">
+                        La Paz
+                    </button>
+
+                    <button class="zone-btn" data-zone="15058">
+                        Nezahualcóyotl
+                    </button>
+
+                    <button class="zone-btn" data-zone="15029">
+                        Chicoloapan
+                    </button>
+
+                </div>
+
+            </details>
+
+        </section>
+
+        <!-- Beneficios -->
+        <section class="benefits-section">
+
+            <h3>Tu batería, hasta donde estés.</h3>
+
+            <div class="benefits-grid">
+
+                <div class="benefit">
+                    <i class="bi bi-activity"></i>
+                    <span>Diagnóstico GRATIS</span>
+                </div>
+
+                <div class="benefit">
+                    <i class="bi bi-tools"></i>
+                    <span>Instalación GRATIS</span>
+                </div>
+
+                <div class="benefit">
+                    <i class="bi bi-scooter"></i>
+                    <span>Envío GRATIS</span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Aviso -->
+        <section class="notice">
+
+            <i class="bi bi-info-circle-fill"></i>
+
+            <div>
+                <strong>Información importante</strong>
+
+                <p>
+                    La cobertura está sujeta a la ubicación exacta,
+                    disponibilidad de repartidores y condiciones de acceso.
+                    Algunas colonias periféricas pueden quedar fuera
+                    de nuestra zona habitual de servicio.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- Contacto -->
+        <section class="contact-card">
+
+            <h3>¿Tienes dudas sobre tu ubicación?</h3>
+
+            <p>
+                Nuestro equipo puede ayudarte a confirmar
+                la disponibilidad del servicio a domicilio.
+            </p>
+
+            <a
+                id="whatsappBtn"
+                class="whatsapp-btn"
+                href="https://wa.me/525615855066?text=Hola%2C%20me%20gustar%C3%ADa%20confirmar%20la%20cobertura%20del%20servicio%20a%20domicilio."
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                <i class="bi bi-whatsapp"></i>
+                Consultar por WhatsApp
+            </a>
+
+            <a
+                class="website-link"
+                href="https://www.uvanbattery.com"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Visitar página oficial
+                <i class="bi bi-box-arrow-up-right"></i>
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="footer">
+
+        <img src="./logo.png" alt="UVAN BATTERY" class="footer-logo">
+
+        <p>El orgullo de llevarte a donde quieras.</p>
+
+        <span>
+            &copy; 2026 UVAN BATTERY
+        </span>
+
+        <small>UVAN Cobertura · Versión 1.0</small>
+
+    </footer>
+
+    <!-- Librería del mapa -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Funciones de la aplicación -->
+    <script src="./app.js" defer></script>
+
+</body>
+</html>
