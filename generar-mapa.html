@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Generador de cobertura UVAN</title>
+
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #0b1d38;
+            color: white;
+            padding: 25px;
+            max-width: 600px;
+            margin: auto;
+        }
+
+        button {
+            background: #16a34a;
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: .5;
+        }
+
+        pre {
+            background: #17365d;
+            padding: 16px;
+            border-radius: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>UVAN COBERTURA</h1>
+
+    <p>Generador de límites geográficos municipales.</p>
+
+    <button id="generate">
+        Generar archivo GeoJSON
+    </button>
+
+    <pre id="log">Esperando inicio...</pre>
+
+    <script>
+
+        const zones = {
+            "09003": "Coyoacán",
+            "09017": "Venustiano Carranza",
+            "09007": "Iztapalapa",
+            "09006": "Iztacalco",
+            "09005": "Gustavo A. Madero",
+            "09011": "Tláhuac",
+            "09015": "Cuauhtémoc",
+            "15039": "Ixtapaluca",
+            "15099": "Texcoco",
+            "15031": "Chimalhuacán",
+            "15070": "La Paz",
+            "15058": "Nezahualcóyotl",
+            "15029": "Chicoloapan"
+        };
+
+        const button = document.getElementById("generate");
+        const log = document.getElementById("log");
+
+        button.onclick = async () => {
+
+            button.disabled = true;
+            log.textContent = "Iniciando descarga...\n\n";
+
+            const features = [];
+
+            for (const [code, name] of Object.entries(zones)) {
+
+                try {
+
+                    const url =
+                        "https://gaia.inegi.org.mx/wscatgeo/v2/geo/mgem/" +
+                        code;
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("HTTP " + response.status);
+                    }
+
+                    const data = await response.json();
+
+                    const collection = data.features
+                        ? data
+                        : data.datos;
+
+                    if (!Array.isArray(collection?.features)) {
+                        throw new Error("Formato no reconocido");
+                    }
+
+                    const valid = collection.features.filter(
+                        feature =>
+                            feature.geometry &&
+                            ["Polygon", "MultiPolygon"].includes(
+                                feature.geometry.type
+                            )
+                    );
+
+                    if (!valid.length) {
+                        throw new Error("Sin geometría válida");
+                    }
+
+                    valid.forEach(feature => {
+
+                        features.push({
+                            type: "Feature",
+
+                            properties: {
+                                code: code,
+                                name: name,
+                                state: code.startsWith("09")
+                                    ? "Ciudad de México"
+                                    : "Estado de México",
+                                status: "review",
+                                source: "INEGI"
+                            },
+
+                            geometry: feature.geometry
+                        });
+
+                    });
+
+                    log.textContent +=
+                        "✓ " + name + "\n";
+
+                } catch (error) {
+
+                    log.textContent +=
+                        "✗ " + name + ": " +
+                        error.message + "\n";
+
+                }
+
+            }
+
+            const completed = new Set(
+                features.map(f => f.properties.code)
+            );
+
+            if (completed.size !== 13) {
+
+                log.textContent +=
+                    "\nDescarga incompleta: " +
+                    completed.size +
+                    " de 13 zonas. Intenta nuevamente.";
+
+                button.disabled = false;
+                return;
+
+            }
+
+            const geojson = {
+                type: "FeatureCollection",
+                features: features
+            };
+
+            const blob = new Blob(
+                [JSON.stringify(geojson)],
+                { type: "application/geo+json" }
+            );
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "cobertura.geojson";
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            log.textContent +=
+                "\n¡Archivo generado correctamente!\n" +
+                "13 zonas procesadas.";
+
+            button.disabled = false;
+
+        };
+
+    </script>
+
+</body>
+</html>
