@@ -6,7 +6,7 @@
 
 'use strict';
 
-const CACHE_NAME = 'uvan-cobertura-v1.0.0';
+const CACHE_NAME = 'uvan-cobertura-v2.0.0';
 
 const CORE_FILES = [
     './',
